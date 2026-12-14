@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -12,15 +13,23 @@ pipeline {
         stage('SonarQube Analysis') {
             steps {
                 withSonarQubeEnv('SonarQube') {
-                   sh './mvnw org.sonarsource.scanner.maven:sonar-maven-plugin:3.11.0.3922:sonar -Dsonar.projectKey=BookMyShow-Backend'
-                                  }
+                    sh './mvnw org.sonarsource.scanner.maven:sonar-maven-plugin:3.11.0.3922:sonar -Dsonar.projectKey=BookMyShow-Backend'
+                }
+            }
+        }
+
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 5, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
             }
         }
     }
 
     post {
         success {
-            echo 'Build, tests and SonarQube analysis completed!'
+            echo 'Build, tests, SonarQube analysis and Quality Gate passed!'
         }
         failure {
             echo 'Pipeline failed. Check the console output.'
