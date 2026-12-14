@@ -8,14 +8,22 @@ pipeline {
                 sh './mvnw clean verify'
             }
         }
+
+        stage('SonarQube Analysis') {
+            steps {
+                withSonarQubeEnv('SonarQube') {
+                    sh './mvnw org.sonarsource.scanner.maven:sonar-maven-plugin:3.11.0.3922:sonar -Dsonar.projectKey=bookmyshow-backend'
+                }
+            }
+        }
     }
 
     post {
         success {
-            echo 'BookMyShow build and tests passed!'
+            echo 'Build, tests and SonarQube analysis completed!'
         }
         failure {
-            echo 'BookMyShow pipeline failed. Check the console output.'
+            echo 'Pipeline failed. Check the console output.'
         }
     }
 }
