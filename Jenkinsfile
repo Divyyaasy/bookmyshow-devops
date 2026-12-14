@@ -36,10 +36,18 @@ pipeline {
 
     post {
         success {
-            echo 'Build, tests, SonarQube analysis, Quality Gate and artifact archiving passed!'
+            slackSend(
+                channel: '#bookmyshow-ci-cd',
+                color: 'good',
+                message: "SUCCESS: ${env.JOB_NAME} #${env.BUILD_NUMBER}"
+            )
         }
         failure {
-            echo 'Pipeline failed. Check the console output.'
+            slackSend(
+                channel: '#bookmyshow-ci-cd',
+                color: 'danger',
+                message: "FAILED: ${env.JOB_NAME} #${env.BUILD_NUMBER}"
+            )
         }
     }
 }
