@@ -25,11 +25,18 @@ pipeline {
                 }
             }
         }
+
+        stage('Archive Artifacts') {
+            steps {
+                archiveArtifacts artifacts: 'target/*.jar',
+                                 fingerprint: true
+            }
+        }
     }
 
     post {
         success {
-            echo 'Build, tests, SonarQube analysis and Quality Gate passed!'
+            echo 'Build, tests, SonarQube analysis, Quality Gate and artifact archiving passed!'
         }
         failure {
             echo 'Pipeline failed. Check the console output.'
